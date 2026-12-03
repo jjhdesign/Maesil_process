@@ -46,11 +46,11 @@ function applyTheme(t) {
   themeBtn.innerHTML = t === 'light' ? ICON.moon : ICON.sun;   // 누르면 갈 모드의 아이콘
   themeBtn.setAttribute('aria-label', t === 'light' ? '다크 모드로' : '화이트 모드로');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#ffffff' : '#000000');
-  try { localStorage.setItem('masil-theme', t); } catch {}
+  try { localStorage.setItem('maesil-theme', t); } catch {}
 }
 themeBtn.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
 head.appendChild(themeBtn);
-let saved = null; try { saved = localStorage.getItem('masil-theme'); } catch {}
+let saved = null; try { saved = localStorage.getItem('maesil-theme'); } catch {}
 applyTheme(new URLSearchParams(location.search).get('theme') || saved || 'dark');
 
 function go(id) {
@@ -75,7 +75,7 @@ prevBtn.onclick = () => { const id = step(-1); if (id) go(id); };
 nextBtn.onclick = () => { const id = step(1); if (id) go(id); };
 
 // 단계 안에서 다른 단계로 보낼 때 (전시의 '처음으로')
-window.addEventListener('masil-go', (e) => { if (ready.some((s) => s.id === e.detail)) go(e.detail); });
+window.addEventListener('maesil-go', (e) => { if (ready.some((s) => s.id === e.detail)) go(e.detail); });
 
 const fromHash =location.hash.slice(1);
 go(ready.some((s) => s.id === fromHash) ? fromHash : ready[0].id);

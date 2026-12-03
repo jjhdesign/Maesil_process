@@ -389,7 +389,7 @@ export function mount(stageEl, body) {
     if (reading && !canRead()) reading = false;
     if (DEBUG_P == null) {
       if (reading) { if (pressed) reading = false; }                            // 버튼 = 돌아가기
-      else if (p >= 1) { if (pressed) { window.dispatchEvent(new CustomEvent('masil-go', { detail: 'intro' })); return; } }   // 버튼 = 처음으로
+      else if (p >= 1) { if (pressed) { window.dispatchEvent(new CustomEvent('maesil-go', { detail: 'intro' })); return; } }   // 버튼 = 처음으로
       else {                                                                     // 한 번 누르면 끝까지 자동으로 진행
         if (pressed) playing = true;
         if (playing) { p = Math.min(1, p + dt / DURATION); if (p >= 1) playing = false; }

@@ -53,7 +53,7 @@ function save(transparent) {
   const w = renderer.domElement;
   if (transparent) renderer.setClearColor(0x000000, 0);
   renderer.render(scene, camera);
-  const a = document.createElement('a'); a.download = `masil_line_${Date.now()}.png`; a.href = w.toDataURL('image/png'); a.click();
+  const a = document.createElement('a'); a.download = `maesil_line_${Date.now()}.png`; a.href = w.toDataURL('image/png'); a.click();
   renderer.setClearColor(0x000000, 1);
 }
 $('png').onclick = () => save(false); $('pngt').onclick = () => save(true);

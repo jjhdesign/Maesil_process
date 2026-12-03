@@ -1,4 +1,4 @@
-# Masil Process
+# Maesil Process
 
 앵무새 작업의 제작 공정을 한 단계씩 체험하는 웹. 검정 바탕, 흰 선.
 
