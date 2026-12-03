@@ -122,10 +122,10 @@ body[data-stage='intro'] .top-title { display: none !important; }   /* 인트로
   position: relative; width: 100%; height: 48px; border-radius: 12px; border: 1px solid rgba(var(--fg-rgb), 0.5);
   overflow: hidden; margin: 6px 0 4px; touch-action: none;
 }
-.hold .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--fg); }
+.hold .bar { display: none; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--fg); }   /* 진행도는 패널의 진행 막대가 보여준다. 버튼 채움은 모바일 접힌 시트에서만 */
 .hold .tx { position: relative; font-size: 13px; mix-blend-mode: difference; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .hold .tx i { font-style: normal; font-family: var(--mono); font-size: 11px; line-height: 1; opacity: .6; transform: translateY(1px); }   /* 모노 대문자는 상자 안에서 위로 떠 보여서 한글 글씨와 높이 중앙이 맞게 1px 내린다 */
-.hold.active { border-color: var(--fg); }
+.hold.active { border-color: var(--fg); background: rgba(var(--fg-rgb), 0.14); }
 .hold:disabled { opacity: 0.3; cursor: default; }
 .hold.next { background: var(--fg); border-color: var(--fg); }
 .hold.next .bar, .hold.next .tx i { display: none; }
@@ -178,8 +178,7 @@ body[data-stage='intro'] .top-title { display: none !important; }   /* 인트로
   .top-nav button:disabled { opacity: 0.3; }
 
   /* 펼친 시트에는 진행 막대가 따로 있으니 홀드 버튼은 채우지 않는다. 눌리는 동안만 은은히 밝아진다. 접으면 버튼이 막대 역할(채움)을 한다 */
-  body:not(.sheet-min) .hold .bar { display: none; }
-  body:not(.sheet-min) .hold.active { background: rgba(var(--fg-rgb), 0.14); }
+  body.sheet-min .hold .bar { display: block; }
 
   /* 접힌 시트: 단계 선택 + 홀드 버튼(막대가 차오르는 것이 진행도)만 남기고 나머지는 아래로 들어간다. 무대가 그만큼 넓어진다 */
   body.sheet-min #stage { height: calc(100% - var(--sheet, 130px)); }
