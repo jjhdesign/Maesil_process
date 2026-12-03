@@ -128,7 +128,7 @@ body[data-stage='intro'] .top-title { display: none !important; }   /* 인트로
 .hold.active { border-color: var(--fg); }
 .hold:disabled { opacity: 0.3; cursor: default; }
 .hold.next { background: var(--fg); border-color: var(--fg); }
-.hold.next .bar { display: none; }
+.hold.next .bar, .hold.next .tx i { display: none; }
 .hint { display: none; }   /* 버튼 아래 설명 글귀는 PC·모바일 모두 숨긴다 (글귀는 코드에 남아 있음) */
 
 /* ── 모바일: 아래쪽 시트 ─────────────────────────── */

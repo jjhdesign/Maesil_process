@@ -108,7 +108,7 @@ export function holdButton(parent, label) {
   const bar = b.querySelector('.bar'), tx = b.querySelector('.tx span');
   tx.textContent = label;
   const state = { down: false };
-  // 모바일 전용: 단계가 끝나(라벨이 DONE_LABELS 중 하나) 다음 단계가 있으면, 홀드 버튼이 '다음 →' 버튼으로 바뀐다.
+  // 모바일 전용: 단계가 끝나(라벨이 DONE_LABELS 중 하나) 다음 단계가 있으면, 홀드 버튼이 '다음' 버튼으로 바뀐다.
   //   바뀐 동안은 눌러도 홀드로 치지 않고(리셋·재생 방지), 탭하면 다음 단계로 간다 (main.js 가 maesil-next 를 받는다)
   const mqM = matchMedia('(max-width: 720px)');
   let enabled = true, curLabel = label, nextMode = false;
@@ -117,7 +117,7 @@ export function holdButton(parent, label) {
     if (want !== nextMode) {
       nextMode = want; b.classList.toggle('next', want);
       state.down = false; b.classList.remove('active');
-      tx.textContent = want ? '다음 →' : curLabel;
+      tx.textContent = want ? '다음' : curLabel;
       if (want) bar.style.width = '0%';
     }
     b.disabled = nextMode ? false : !enabled;
