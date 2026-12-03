@@ -2,16 +2,20 @@
    페이지(작품 설명 / 기획 의도 / 포트폴리오)는 옆으로 밀어 넘긴다 */
 .ot-read {
   position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; opacity: 0; pointer-events: none;
-  background: rgba(0, 0, 0, 0.97); font-family: var(--sans); color: rgba(255, 255, 255, 0.9);
+  background: #000; border: 1px solid rgba(255, 255, 255, 0.7); box-sizing: border-box; overflow: hidden;   /* 판(캡션) 위에 정확히 얹혀 판의 한 부분처럼 보인다 */
+  font-family: var(--sans); color: rgba(255, 255, 255, 0.9);
 }
 .ot-pages { flex: 1; min-height: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x pan-y; }
 .ot-pages::-webkit-scrollbar { display: none; }
-.ot-page { flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; padding: 26px 24px 8px; scrollbar-width: none; }
+.ot-page { flex: 0 0 100%; scroll-snap-align: start; overflow-y: auto; padding: 22px 20px 8px; scrollbar-width: none; }
 .ot-page::-webkit-scrollbar { display: none; }
+/* 줄바꿈은 낱말(띄어쓰기) 단위로. 한 낱말이 칸보다 길 때만 글자 단위로 자른다 */
+.ot-read, .ot-read * { word-break: keep-all; overflow-wrap: break-word; }
 .ot-read h2 { font-size: 22px; font-weight: 600; color: var(--fg); margin-bottom: 6px; padding-right: 36px; }
-.ot-read .ot-meta { font-size: 12px; line-height: 1.6; color: var(--dim); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--faint); }
+.ot-read .ot-meta { font-size: 12px; line-height: 1.6; color: var(--dim); margin-bottom: 14px; }
 .ot-read p { font-size: 13px; line-height: 1.7; margin-bottom: 10px; word-break: keep-all; }
 .ot-read .ot-thanks { margin: 0; }   /* 본문(p)과 같은 크기·색 */
+.ot-link.off { opacity: 0.3; pointer-events: none; }
 .ot-link {
   display: block; margin-top: 18px; padding: 14px 16px; border: 1px solid var(--fg); border-radius: 0;
   color: var(--fg); font-size: 14px; text-decoration: none; text-align: left;
@@ -19,5 +23,9 @@
 .ot-dots { display: flex; justify-content: center; gap: 12px; padding: 8px 0 12px; }
 .ot-dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.7); }
 .ot-dots i.on { background: var(--fg); }
+.ot-nav { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ot-nav button { width: 40px; height: 36px; font-size: 22px; line-height: 1; color: var(--fg); }
+.ot-nav button:disabled { opacity: 0.25; }
+.ot-nav .ot-dots { padding: 0; }
 .ot-close { position: absolute; top: 12px; right: 14px; z-index: 1; width: 32px; height: 32px; font-size: 22px; line-height: 1; color: var(--dim); }
 @media (min-width: 721px) { .ot-read { display: none; } }

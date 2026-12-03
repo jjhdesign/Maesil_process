@@ -16,7 +16,6 @@ import GLYPH_DATA from '../introGlyphs.js';
 
 const WHOLE = 9;
 const DURATION = 7.5;     // 계속 누르고 있을 때 끝까지 걸리는 시간(초)
-const BACK = 2.2;         // 손을 떼면 이만큼 빠르게 되감긴다 (배)
 const P1 = 0.4, P2 = 0.78; // ① 한 마리 / ② 마주 보기 / ③ 하트 구간 경계
 // 하트 구도: 각 마리를 세로축으로 30° 돌리고, 가운데에서 DX 만큼 떨어뜨린 뒤 하나를 좌우 반전
 const RY = THREE.MathUtils.degToRad(30), DX = 0.07;
@@ -24,7 +23,7 @@ const RY = THREE.MathUtils.degToRad(30), DX = 0.07;
 //   block: 픽셀 블록 크기(px) · rough: 깨짐 정도 · gain: 선 밝기 · hidden: 뒷선 밝기 · dither: 뒷선 점 밀도 · grid: 격자 밝기
 const LOOKS = {
   bitmap: { block: 1, rough: 0, gain: 0.88, hidden: 0.22, dither: 0.75, grid: 0.66 },   // 비트맵 픽셀 선 + 거친 격자
-  clean: { line: 2, gain: 1.4, hidden: 0.2, grid: 0.35, gridLine: 1, text: 2, guide: 0.29 },  // 깔끔한 선 + 곧은 격자 + 레터링 글자 (작가가 고른 값, 2026-12-03)
+  clean: { line: 1.5, gain: 1.4, hidden: 0.2, grid: 0.35, gridLine: 1, text: 2, guide: 0.29 },  // 깔끔한 선 + 곧은 격자 + 레터링 글자 (작가가 고른 값, 2026-12-03)
 };
 // 어떤 버전을 쓸지: 기본은 STYLE, 주소에 ?look=clean 또는 ?look=bitmap 을 붙이면 그 버전으로 본다
 const STYLE = 'clean';
@@ -42,18 +41,19 @@ const DEBUG_P = new URLSearchParams(location.search).has('p') ? +new URLSearchPa
 //   ① 블록 안에 선이 걸치면 블록 전체를 켠다 → 선이 계단진 픽셀 선으로 굵어진다
 //   ② 진한 선은 꽉 찬 흰 블록(가끔 깨진 블록), 흐린 뒷선은 4×4 바이어 디더 점무늬로만 찍는다
 const POST_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-// 깔끔 버전 후처리: 선을 둥글게 두껍게만 한다 (주변 원 안의 가장 밝은 값). uW = 반지름(기기 픽셀), 0 이면 그대로
+// 깔끔 버전 후처리: 선을 각지게 두껍게만 한다 (주변 정사각형 안의 가장 밝은 값). uW = 반쪽 너비(기기 픽셀), 0 이면 그대로.
+//   원형으로 퍼뜨리면 선 끝과 모서리가 둥글게 뭉개져서, 다른 단계의 가는 직선 선과 결이 달랐다 → 정사각형 커널로 모서리를 살린다
 const CLEAN_FS = `
 uniform sampler2D tMap; uniform vec2 uRes; uniform float uW, uGain;
 void main() {
   vec2 uv = gl_FragCoord.xy / uRes;
   float m = texture2D(tMap, uv).r;
   if (uW > 0.01) {
-    for (int i = 0; i < 16; i++) {
-      float a = float(i) * 0.3927;
-      vec2 d = vec2(cos(a), sin(a)) * uW / uRes;
-      m = max(m, texture2D(tMap, uv + d).r);
-      m = max(m, texture2D(tMap, uv + d * 0.5).r);
+    for (int j = -4; j <= 4; j++) {
+      for (int i = -4; i <= 4; i++) {
+        vec2 o = clamp(vec2(float(i), float(j)), -vec2(uW), vec2(uW));   // 반쪽 너비 밖은 가장자리에 붙여 소수 너비도 처리
+        m = max(m, texture2D(tMap, uv + o / uRes).r);
+      }
     }
   }
   gl_FragColor = vec4(vec3(clamp(m * uGain, 0.0, 1.0)), 1.0);
@@ -152,7 +152,7 @@ export function mount(stageEl, body) {
   const pc = quad.material;
 
   const s1 = section(body);
-  const hold = holdButton(s1, '그리기');
+  const hold = holdButton(s1, '시작하기');
 
   const tune = { ...LOOK };
   if (!CLEAN) { post.uniforms.uRough.value = tune.rough; post.uniforms.uGain.value = tune.gain; post.uniforms.uDither.value = tune.dither; }
@@ -280,13 +280,14 @@ export function mount(stageEl, body) {
     return { dist: vh / 2 / tanH, cy: lerp(cy0, cy1, q) };
   }
 
+  hold.onSkip(() => { if (DEBUG_P == null && !done) p = 1; });   // 엔터 두 번: 끝으로
   let p = 0, done = false, t0 = performance.now(), last = t0, raf = 0, disposed = false;
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (DEBUG_P != null) p = DEBUG_P;
     else if (!done) {
-      if (hold.down) p += dt / DURATION; else p -= (dt / DURATION) * BACK;
+      if (hold.down) p += hold.dt(dt) / DURATION;   // 손을 떼면 그 자리에 멈춘다
       p = clamp01(p);
       if (p >= 1) { done = true; hold.enable(false); hold.label('완성'); }
     }

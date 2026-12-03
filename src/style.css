@@ -99,22 +99,23 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .meter .vl { font-family: var(--mono); font-size: 20px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .meter .vl .u { font-size: 11px; color: var(--dim); margin-left: 3px; }
 .meter .track {
-  position: relative; height: 12px;
+  position: relative; height: 20px;
   background: repeating-linear-gradient(90deg, rgba(var(--fg-rgb), 0.28) 0 1px, transparent 1px 4px);
-  background-size: 100% 6px; background-repeat: no-repeat; background-position: 0 50%;
+  background-size: 100% 12px; background-repeat: no-repeat; background-position: 0 50%;
 }
 /* 채워진 부분도 바닥 눈금과 같은 ㅣㅣㅣ 칸으로 (같은 간격이라 눈금이 흰색으로 차오름). 끝에 한 칸 더 긴 눈금이 현재 위치 */
 .meter .fill {
-  position: absolute; left: 0; top: 50%; height: 6px; margin-top: -3px; width: 0;
+  position: absolute; left: 0; top: 50%; height: 12px; margin-top: -6px; width: 0;
   background: repeating-linear-gradient(90deg, var(--fg) 0 1px, transparent 1px 4px);
 }
-.meter .knob { position: absolute; top: 50%; width: 2px; height: 12px; margin: -6px 0 0 -1px; border-radius: 1px; background: var(--fg); left: 0; }
+.meter .knob { position: absolute; top: 50%; width: 2px; height: 20px; margin: -10px 0 0 -1px; border-radius: 1px; background: var(--fg); left: 0; }
 
-/* 단계 표시 (주입 / 착육 / 배출) */
-.segs { display: flex; border: 1px solid var(--faint); border-radius: 10px; padding: 3px; gap: 3px; margin: 4px 0 6px; }
-.segs span { flex: 1; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--dim); gap: 6px; }
-.segs span.on { background: var(--fg); color: var(--on-fg); }
-.segs span.done { color: var(--fg); }
+/* 단계 표시 (주입 / 착육 / 배출): 쓰지 않는다. 코드(ui.js segments)는 남겨 두고 화면에서만 숨긴다 */
+.segs { display: none; }
+/* 작품 제목: PC 는 왼쪽 위, 모바일은 화살표 사이 가운데 (아래 미디어 쿼리). 인트로에서는 숨김 */
+.top-title { display: flex; position: fixed; z-index: 5; top: 20px; left: 24px; height: 36px; align-items: center; font-family: 'Instrument Serif', serif; font-style: normal; font-size: 22px; white-space: nowrap; color: var(--fg); pointer-events: none; user-select: none; }
+.top-title i { font-style: italic; }   /* 인트로 제목처럼 LOVE 만 이탤릭 */
+body[data-stage='intro'] .top-title { display: none !important; }   /* 인트로 화면에 이미 큰 제목이 있다 */
 
 /* 누르고 있기 버튼 */
 .hold {
@@ -123,25 +124,27 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .hold .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--fg); }
 .hold .tx { position: relative; font-size: 13px; mix-blend-mode: difference; color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.hold .tx i { font-style: normal; font-family: var(--mono); font-size: 11px; opacity: .6; }
+.hold .tx i { font-style: normal; font-family: var(--mono); font-size: 11px; line-height: 1; opacity: .6; transform: translateY(1px); }   /* 모노 대문자는 상자 안에서 위로 떠 보여서 한글 글씨와 높이 중앙이 맞게 1px 내린다 */
 .hold.active { border-color: var(--fg); }
 .hold:disabled { opacity: 0.3; cursor: default; }
-.hint { font-size: 11px; color: var(--dim); text-align: center; height: 18px; line-height: 18px; }
+.hint { display: none; }   /* 버튼 아래 설명 글귀는 PC·모바일 모두 숨긴다 (글귀는 코드에 남아 있음) */
 
 /* ── 모바일: 아래쪽 시트 ─────────────────────────── */
 @media (max-width: 720px) {
-  #stage { bottom: auto; height: 52%; }
+  #stage { bottom: auto; height: 60%; }
   #panel {
-    top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 48%; max-height: none;
+    top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 40%; max-height: none;
     border-radius: 18px 18px 0 0; border-bottom: 0;
   }
-  .p-handle { display: block; width: 36px; height: 4px; border-radius: 2px; background: rgba(var(--fg-rgb), 0.25); margin: 8px auto 0; }
+  /* 핸들: 누르는 자리는 넓게(22px), 보이는 막대만 작게 */
+  .p-handle { display: block; position: relative; height: 22px; touch-action: none; cursor: grab; }
+  .p-handle::after { content: ''; position: absolute; left: 50%; top: 9px; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: rgba(var(--fg-rgb), 0.25); }
   .p-head { padding: 8px 12px 10px; }
   .sec { padding: 6px 14px; }
   .hold { height: 52px; }
   /* 위계: ① 단계 선택(맨 위) → ② 지금 상태·진행도(드롭다운·세그먼트·막대) → ③ 수치 줄(보조, 스크롤) ⇢ 버튼은 시트 맨 아래에 고정.
      수치가 많아도 상태와 버튼은 항상 보이고, 버튼은 엄지 닿는 자리에 있다 */
-  .p-body { display: flex; flex-direction: column; padding-bottom: 0; }
+  .p-body { display: flex; flex-direction: column; padding: 10px 0 0; }
   .sec.act {
     order: 99; position: sticky; bottom: 0; z-index: 1; margin-top: auto;
     background: var(--panel-solid); border-top: 1px solid var(--faint); border-bottom: 0;
@@ -152,26 +155,47 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .p-body::-webkit-scrollbar { display: none; }
   /* 상태 영역(① 우선순위)은 작은 화면에서도 한 번에 들어오게 촘촘히 */
   .p-body .dd-btn { height: 36px; }
-  .segs { margin: 2px 0 4px; }
-  .segs span { height: 26px; }
-  .meter { padding: 0 0 6px; }
-  .meter .top { margin-bottom: 6px; }
+  .meter { padding: 4px 0 12px; }
+  .meter .top { margin-bottom: 8px; }
   .meter .vl { font-size: 18px; }
-  .hold { margin: 4px 0 2px; }
-  .hint { height: 14px; line-height: 14px; }
-  .p-foot button { height: 38px; }
+  .hold { margin: 6px 0 4px; }
+  /* 이전/다음은 화면 맨 위 양쪽 끝(.top-nav)으로 올라가 있다 (main.js placeNav). 바닥 줄은 비어 감춘다 */
+  .p-foot { display: none; }
+  .top-nav { position: fixed; z-index: 20; top: 0; left: 0; right: 0; padding: max(10px, env(safe-area-inset-top)) 12px 0; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+  .top-r { display: flex; flex-direction: column; gap: 8px; }
+  .top-nav button {
+    pointer-events: auto; width: 36px; height: 36px; padding: 0; justify-content: center; border: 1px solid var(--faint); border-radius: 10px;
+    background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; color: var(--fg);
+  }
+  .top-nav .theme-btn { width: 36px; height: 36px; border-radius: 10px; background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); pointer-events: auto; }
+  /* 헤더 가운데 작품 제목 (화살표 사이) */
+  .top-title { display: flex; position: absolute; top: max(10px, env(safe-area-inset-top)); left: 60px; right: 60px; height: 36px; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-style: normal; font-size: 22px; white-space: nowrap;   /* 인트로 제목과 같은 자간(기본), 'of' 만 소문자 */ color: var(--fg); pointer-events: none; }
+  .top-nav button .tx { display: none; }   /* 화살표만 */
+  .top-nav button .ar { font-size: 16px; line-height: 1; }
+  .top-nav button:disabled { opacity: 0.3; }
+
+  /* 펼친 시트에는 진행 막대가 따로 있으니 홀드 버튼은 채우지 않는다. 눌리는 동안만 은은히 밝아진다. 접으면 버튼이 막대 역할(채움)을 한다 */
+  body:not(.sheet-min) .hold .bar { display: none; }
+  body:not(.sheet-min) .hold.active { background: rgba(var(--fg-rgb), 0.14); }
+
+  /* 접힌 시트: 단계 선택 + 홀드 버튼(막대가 차오르는 것이 진행도)만 남기고 나머지는 아래로 들어간다. 무대가 그만큼 넓어진다 */
+  body.sheet-min #stage { height: calc(100% - var(--sheet, 130px)); }
+  body.sheet-min #panel { height: auto; }
+  body.sheet-min .p-body { flex: none; padding: 8px 0 0; overflow: visible; }
+  body.sheet-min .p-body > :not(.sec.act) { display: none; }
+  body.sheet-min .sec.act { border-top: 0; box-shadow: none; position: static; }
 
   /* 인트로·전시: 패널을 낮추고 무대를 넓힌다. 단계 선택 · 버튼 · 진행도만 남김 */
   body.compact #stage { height: calc(100% - var(--sheet, 170px)); }
   body.compact #panel { height: auto; }
-  body.compact .hint, body.compact .hide-compact { display: none; }
-  body.compact .p-foot button { height: 34px; }   /* 이전/다음은 낮게 남긴다 */
-  body.compact .p-body { padding: 0; flex: none; }
+  body.compact .hide-compact { display: none; }
+  body.compact .p-body { padding: 10px 0 0; flex: none; }
   body.compact .sec { padding: 6px 14px; }
   body.compact .sec.act { border-bottom: 0; }
   body.compact .hold { margin: 2px 0; height: 46px; }
-  body.compact .meter { padding: 0 0 4px; }
-  body.compact .meter .top { margin-bottom: 4px; }
+  body.compact .meter { padding: 4px 0 10px; }
+  body.compact .meter .top { margin-bottom: 8px; }
 }
 
 /* [임시] 몰드 경첩 표시 도구 (src/keymark.js) */

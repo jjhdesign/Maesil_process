@@ -88,7 +88,7 @@ function closeAll() { openDD?.(); }
 document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.dd, .dd-list')) closeAll(); });
 addEventListener('resize', () => closeAll());
 
-// 단계 표시
+// 단계 표시 (화면에서는 숨겨져 있다. style.css .segs)
 export function segments(parent, labels) {
   const s = h('div', 'segs');
   const spans = labels.map((l) => { const x = h('span', '', l); s.appendChild(x); return x; });
@@ -112,13 +112,46 @@ export function holdButton(parent, label) {
   b.addEventListener('pointerup', off);
   b.addEventListener('pointercancel', off);
   b.addEventListener('contextmenu', (e) => e.preventDefault());
-  const kd = (e) => { if (e.code === 'Space' && !e.repeat) on(e); };
-  const ku = (e) => { if (e.code === 'Space') off(); };
+  // 스페이스바 = 홀드. 다른 버튼(드롭다운·이전/다음·테마)에 포커스가 남아 있어도 그 버튼이 같이 눌리지 않게 막는다
+  const kd = (e) => {
+    if (e.code !== 'Space') return;
+    e.preventDefault();
+    if (!e.repeat) { document.activeElement?.blur?.(); on(e); }
+  };
+  const ku = (e) => { if (e.code === 'Space') { e.preventDefault(); off(); } };
+  // 홀드 중에 엔터를 같이 누르고 있으면 3배속 (진행 단계마다 hold.dt(dt) 로 시간을 곱한다)
+  let turbo = false;
+  const kdE = (e) => { if (e.code === 'Enter' || e.code === 'NumpadEnter') { turbo = true; if (state.down) e.preventDefault(); } };
+  const kuE = (e) => { if (e.code === 'Enter' || e.code === 'NumpadEnter') turbo = false; };
+  window.addEventListener('keydown', kdE); window.addEventListener('keyup', kuE);
+  // 엔터를 빠르게 두 번 누르면 지금 장면의 애니메이션을 끝으로 건너뛴다 (단계가 hold.onSkip(fn) 으로 건너뛰는 법을 등록)
+  let skipFn = null, lastEnter = 0;
+  const kdSkip = (e) => {
+    if ((e.code !== 'Enter' && e.code !== 'NumpadEnter') || e.repeat || b.disabled) return;
+    const now = performance.now();
+    if (now - lastEnter < 400) { lastEnter = 0; skipFn?.(); } else lastEnter = now;
+  };
+  window.addEventListener('keydown', kdSkip);
+  // 모바일: 화면을 짧게 세 번 연속 톡톡톡 누르면 같은 건너뛰기 (버튼·메뉴·헤더·링크 위의 탭은 세지 않는다)
+  let tapDown = null, taps = [];
+  const tdn = (e) => { tapDown = (e.pointerType === 'touch' || (e.pointerType === 'mouse' && innerWidth <= 720)) && !e.target.closest('.hold, .dd, .dd-list, .top-nav, .p-handle, button, a') ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; };
+  const tup = (e) => {
+    if (!tapDown || e.pointerId !== tapDown.id) return;
+    const d = tapDown; tapDown = null; const now = performance.now();
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12 || now - d.t > 300 || b.disabled) { taps = []; return; }   // 끌거나 오래 누른 건 탭이 아니다
+    taps = taps.filter((x) => now - x < 450); taps.push(now);   // 탭과 탭 사이 0.45초 이내
+    if (taps.length >= 3) { taps = []; skipFn?.(); }
+  };
+  window.addEventListener('pointerdown', tdn); window.addEventListener('pointerup', tup);
   window.addEventListener('keydown', kd);
   window.addEventListener('keyup', ku);
+  const onBlur = () => { off(); turbo = false; }; window.addEventListener('blur', onBlur);   // 누른 채 창을 벗어나 keyup 을 놓쳐도 홀드가 계속 눌린 채로 남지 않게
   let prev = false;
   return {
     get down() { return state.down && !b.disabled; },
+    onSkip(fn) { skipFn = fn; },
+    // 진행 속도: 홀드 중 엔터를 같이 누르면 3배
+    dt(dt) { return state.down && turbo ? dt * 3 : dt; },
     // 이번 프레임에 새로 눌렸는지 (프레임마다 한 번 호출)
     pressed() { const d = state.down && !b.disabled; const r = d && !prev; prev = d; return r; },
     // 마지막 호출 이후 한 번이라도 눌렸는지 (아주 짧은 클릭도 놓치지 않음)
@@ -127,7 +160,7 @@ export function holdButton(parent, label) {
     label(t) { tx.textContent = t; },
     hint(t) { hint.textContent = t; },
     enable(v) { b.disabled = !v; if (!v) off(); },
-    dispose() { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); },
+    dispose() { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('keydown', kdE); window.removeEventListener('keydown', kdSkip); window.removeEventListener('pointerdown', tdn); window.removeEventListener('pointerup', tup); window.removeEventListener('keyup', kuE); window.removeEventListener('blur', onBlur); },
   };
 }
 

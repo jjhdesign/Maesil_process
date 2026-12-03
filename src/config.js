@@ -14,8 +14,12 @@ export default {
   ],
 
   // 09 전시: 좌대 [가로, 높이, 세로] (mm, 작가 지정: 높이 1200, 가로·세로 350)
-  //   portfolioUrl: 캡션을 펼쳤을 때 마지막 페이지에서 여는 작가 포트폴리오 (비우면 그 페이지가 빠진다)
-  outro: { pedestalMm: [350, 1200, 350], portfolioUrl: 'https://jaehyunjeong.com/' },
+  //   links: 캡션 세 번째 페이지의 버튼들 (웹사이트 / 비핸스 / 인스타그램). url 이 비어 있으면 버튼은 흐리게 보이고 눌러도 열리지 않는다. 모두 비우면 그 페이지가 빠진다
+  outro: { pedestalMm: [350, 1200, 350], links: [
+    { text: '웹사이트', url: 'https://jaehyunjeong.com/' },
+    { text: '비핸스', url: 'https://www.behance.net/9c9a2df1/' },
+    { text: '인스타그램', url: 'https://www.instagram.com/jjh020510/' },
+  ] },
 
   // 실제로 나눠 출력한 파츠 (tools/build_pieces.py 와 같은 순서)
   pieces: {
@@ -30,14 +34,14 @@ export default {
 
   // 석고 몰드. 파츠마다 몇 조각으로 나눴는지와 주입구 위치 (03 몰드, 05 탈형에서 씀)
   moulds: {
-    head_1: { pieces: 4, split: '상·하·좌·우 (좌·우는 ㄱ·ㄴ자로 맞물려 두 면씩)', pour: '목과 이어지는 절단면' },
-    head_2: { pieces: 4, split: '상·하·좌·우 (좌·우는 ㄱ자로 두 면씩)', pour: '몸통과 이어지는 면' },
+    head_1: { pieces: 4, split: '상·하·좌·우', pour: '목과 이어지는 절단면' },
+    head_2: { pieces: 4, split: '상·하·좌·우', pour: '몸통과 이어지는 면' },
     body: { pieces: 2, split: '등이 바닥을 보게 눕혀 상·하', pour: '배 (세웠을 때 땅에 닿는 면)' },
-    wing_r: { pieces: 2, split: '상·하 (ㄱ·ㄴ자로 맞물려 두 면씩)', pour: '몸통과 이어지는 넓은 부분' },
-    wing_l: { pieces: 2, split: '상·하 (ㄱ·ㄴ자로 맞물려 두 면씩)', pour: '몸통과 이어지는 넓은 부분' },
-    tail_u: { pieces: 3, split: 'ㄱ·ㄴ 두 틀이 꼬리 전체를 감싸고, 몸통 접합면에는 주입구를 파는 윗틀 하나가 얹힘', pour: '몸통과 붙는 면' },
-    tail_l: { pieces: 3, split: 'ㄱ·ㄴ 두 틀이 꼬리 전체를 감싸고, 몸통 접합면에는 주입구를 파는 윗틀 하나가 얹힘', pour: '몸통과 닿는 면' },
-    foot_f: { pieces: 3, split: '몸통 접합면 / 윗면 / 아랫면 (윗면·아랫면은 ㄱ·ㄴ자로 맞물림)', pour: '몸통 접합부' },
+    wing_r: { pieces: 2, split: '상·하', pour: '몸통과 이어지는 넓은 부분' },
+    wing_l: { pieces: 2, split: '상·하', pour: '몸통과 이어지는 넓은 부분' },
+    tail_u: { pieces: 3, split: '두 틀이 꼬리 전체를 감싸고, 몸통 접합면에는 주입구를 파는 윗틀 하나가 얹힘', pour: '몸통과 붙는 면' },
+    tail_l: { pieces: 3, split: '두 틀이 꼬리 전체를 감싸고, 몸통 접합면에는 주입구를 파는 윗틀 하나가 얹힘', pour: '몸통과 닿는 면' },
+    foot_f: { pieces: 3, split: '몸통 접합면 / 윗면 / 아랫면', pour: '몸통 접합부' },
     foot_b: { pieces: 3, split: '몸통 접합면 / 윗면 / 아랫면', pour: '몸통 접합부' },
   },
 

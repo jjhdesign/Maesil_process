@@ -60,7 +60,7 @@ export function create(mode) {
     const mt = meter(s1, '가마 온도', '℃');
     const s2 = section(body);
     row(s2, glaze ? '재벌' : '초벌').set(`${TMAX}℃${glaze ? ' · 무유' : ''}`);
-    const rLen = row(s2, '길이', 'mm');
+    const rLen = row(s2, '작품 크기', 'mm');   // 가로 × 세로 × 높이
     if (glaze) row(s2, '수축률').set(`${config.shrinkPct[0]}–${config.shrinkPct[1]}%`);
     else row(s2, '초벌 수축').set(`약 ${SP.bisquePct}%`);
     if (glaze) { const r = row(s2, '마감'); r.el.classList.add('wrap'); r.set(F.finish.join(' → ')); }
@@ -75,7 +75,7 @@ export function create(mode) {
     const U = lineUniforms();
     let whole = null, ghost = null, elements = null, grain = null, glow = null, rays = null, rayBase = null;
     const kilnMats = [];
-    let lengthMm = config.model.sizeMm[0], XOUT = 0.45, door = null, doorMat = null;
+    let dimsMm = [...config.model.sizeMm], XOUT = 0.45, door = null, doorMat = null;
     const el = renderer.domElement;
 
     load().then((d) => {
@@ -89,7 +89,7 @@ export function create(mode) {
       ghost.computeLineDistances(); ghost.renderOrder = 0; mover.add(ghost);
       // 가마: 바닥 선반, 벽, 좌·우(새의 몸 양옆) 벽의 열선, 뒤(꼬리 쪽, +x) 벽의 경첩 문
       const p = d.meshMeta.pieces[d.meshMeta.order[WHOLE]];
-      lengthMm = (p.max[0] - p.min[0]) * 1000;
+      dimsMm = [0, 1, 2].map((i) => (p.max[i] - p.min[i]) * 1000);   // [x, y, z] mm
       const box = new THREE.Box3(new THREE.Vector3(...p.min), new THREE.Vector3(...p.max));
       box.expandByScalar(0.02); box.min.y = -0.004;
       const { min: a, max: b } = box, k = [];
@@ -231,6 +231,12 @@ export function create(mode) {
 
     // phase 0 넣기, 1 소성(올리고 식힘), 2 꺼내기, 3.. 사포 단계, NAMES.length 끝
     let phase = 0, loadP = 0, heat = 0, cool = 0, out = 0, auto = 0;
+    hold.onSkip(() => {   // 엔터 두 번: 중간 단계를 전부 건너뛰고 맨 끝(사포질까지 끝난 상태)으로
+      if (phase >= NAMES.length) return;
+      loadP = 1; heat = 1; cool = 1; out = 1; phase = NAMES.length;
+      if (grain) { grain.rough.fill(0); grain.sum = 0; grain.attr.needsUpdate = true; }
+      brush.style.display = 'none';
+    });
     const easeInOut = (x) => x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
     const seg = (x, a, b) => THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
 
@@ -244,13 +250,13 @@ export function create(mode) {
       const justPressed = hold.pressed();
       const progress = grain ? 1 - grain.sum / grain.count : 0;
       if (phase === 0) {            // 넣기: 문이 열리고 → 모델이 밀려 들어가고 → 문이 닫힌다
-        if (hold.down) loadP = Math.min(1, loadP + dt / 3.6);
+        if (hold.down) loadP = Math.min(1, loadP + hold.dt(dt) / 3.6);
         if (loadP >= 1) phase = 1;
       } else if (phase === 1) {     // 소성
-        if (heat < 1) { if (hold.down) heat = Math.min(1, heat + dt / 4); }
+        if (heat < 1) { if (hold.down) heat = Math.min(1, heat + hold.dt(dt) / 4); }
         else { cool = Math.min(1, cool + dt / 1.6); if (cool >= 1) phase = 2; }
       } else if (phase === 2) {     // 꺼내기: 문이 열리고 → 모델이 밀려 나온다
-        if (hold.down) out = Math.min(1, out + dt / 3.6);
+        if (hold.down) out = Math.min(1, out + hold.dt(dt) / 3.6);
         if (out >= 1) phase = 3;
       } else if (sanding()) {
         // 누르고 있으면 결 전체가 고르게 옅어진다 (약 3초). 사포 커서가 모델 위를 오가며 보여준다
@@ -321,7 +327,7 @@ export function create(mode) {
 
       // 패널
       segs.set(phase);
-      rLen.set((lengthMm * sc).toFixed(1));
+      rLen.set(`${Math.round(dimsMm[0] * sc)} × ${Math.round(dimsMm[2] * sc)} × ${Math.round(dimsMm[1] * sc)}`);   // 가로(x) × 세로(z) × 높이(y). 가마에서 줄어드는 만큼 바뀐다
       const lb = mt.el.querySelector('.lb'), u = mt.el.querySelector('.u');
       if (phase === 0) { lb.textContent = '넣기'; u.textContent = '%'; mt.set(loadP, `${Math.round(loadP * 100)}`); }
       else if (phase === 1) { lb.textContent = '가마 온도'; u.textContent = `/ ${TMAX} ℃`; mt.set(T, `${Math.round(T * TMAX)}`); }

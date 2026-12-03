@@ -75,12 +75,13 @@ export function mount(stageEl, body) {
   const rTime = row(s2, '출력 시간');
   const rTotal = row(s2, '9개 합계');
   const s3 = section(body);
-  const hold = holdButton(s3, '출력');
+  const hold = holdButton(s3, '쌓기');
   hold.hint('누르고 있으면 쌓여요 · 드래그로 회전');
 
   const nzPos = new THREE.Vector3(0, 0.03, 0), nzTarget = new THREE.Vector3();
   let meta = null, size = new THREE.Vector3(0.1, 0.1, 0.1), plate = null, nozzle = null, layers = null;
   const progress = Object.fromEntries(names.map((k) => [k, 0]));
+  hold.onSkip(() => { progress[cur] = 1; });   // 엔터 두 번: 끝으로
 
   function select() {
     if (!meta) return;
@@ -175,7 +176,7 @@ export function mount(stageEl, body) {
     if (meta) {
       const m = meta.pieces[cur], H = m.heightMm / 1000;
       if (hold.pressed() && progress[cur] >= 1) progress[cur] = 0; // 다 쌓인 뒤 새로 누르면 처음부터
-      if (hold.down) progress[cur] = Math.min(1, progress[cur] + dt / config.print.holdSeconds);
+      if (hold.down) progress[cur] = Math.min(1, progress[cur] + hold.dt(dt) / config.print.holdSeconds);
       const p = progress[cur];
       uLevel.value = p > 0 ? p * H + 1e-5 : -1;
       if (p >= 1) uLevel.value = 1e6;
@@ -197,7 +198,7 @@ export function mount(stageEl, body) {
       rProg.set((p * 100).toFixed(0));
       rTime.set(`${hm(p * m.printMin)} / 약 ${hm(m.printMin)}`);
       hold.progress(p);
-      hold.label(p >= 1 ? '다시 출력' : '출력');
+      hold.label(p >= 1 ? '다시 쌓기' : '쌓기');
     }
     pieceGroups.forEach((g) => { if (g && g.visible) g.userData.update(camera); });
     renderer.render(scene, camera);

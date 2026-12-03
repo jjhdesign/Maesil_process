@@ -47,7 +47,7 @@ export function mount(stageEl, body) {
 
   // 패널
   const s1 = section(body);
-  const mt = meter(s1, '접합');
+  const mt = meter(s1, '진행');
   const s2 = section(body);
   const stepRows = STEPS.map((s, i) => row(s2, `${i + 1}  ${s.label}`));
   const s3 = section(body);
@@ -56,6 +56,7 @@ export function mount(stageEl, body) {
   const U = lineUniforms();
   let groups = null, seams = [], arrow = null;
   let k = 0, t = 0, flash = 0;
+  hold.onSkip(() => { k = STEPS.length; t = 0; flash = 1; });   // 엔터 두 번: 끝으로
 
   load().then((d) => {
     if (disposed) return;
@@ -148,7 +149,7 @@ export function mount(stageEl, body) {
     if (groups) {
       const N = STEPS.length;
       if (hold.pressed() && k >= N) { k = 0; t = 0; }
-      if (hold.down && k < N) t = Math.min(1, t + dt / 1.1);
+      if (hold.down && k < N) t = Math.min(1, t + hold.dt(dt) / 1.1);
       if (k < N && t >= 1) { k++; t = 0; flash = 1; }
       flash = Math.max(0, flash - dt * 1.2);
       const off = offsets(k, easeOut(t));

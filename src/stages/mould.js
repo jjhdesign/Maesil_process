@@ -47,6 +47,7 @@ export function create(mode) {
     let data = null, all = null, blocks = [], master = null, hole = null;
     const U = lineUniforms();
     let k = 0, t = 0; // k: 끝난 조각 수, t: 지금 조각의 진행(0~1)
+  hold.onSkip(() => { if (km.active) return; k = blocks.length; t = 0; if (!closing) trim = 1; });   // 엔터 두 번: 끝으로
     let size = 0.1;
 
     function clear() {
@@ -207,7 +208,7 @@ export function create(mode) {
         // 몰드: 맞출 순서대로 / 탈형: 반대 순서로
         const order = closing ? blocks : [...blocks].reverse();
         if (hold.pressed() && k >= N && (closing || trim >= 1)) { k = 0; t = 0; trim = 0; }
-        if (hold.down && k < N) t = Math.min(1, t + dt / 0.9);
+        if (hold.down && k < N) t = Math.min(1, t + hold.dt(dt) / 0.9);
         if (k < N && t >= 1) { k++; t = 0; }
         const far = size * 0.8;
         order.forEach((blk, i) => {
@@ -234,7 +235,7 @@ export function create(mode) {
         hole.scale.y = closing ? 1 : Math.max(0.0001, 1 - cut); hole.visible = closing || cut < 1;
         // 패널
         mt.set((k + t) / N, `${Math.min(k, N)} / ${N}`);
-        const next = order[Math.min(k, N - 1)].userData.name;
+        const next = order[Math.min(k, N - 1)].userData.name.replace(/\s*[ㄱㄴ]$/, '');   // 조각 이름 끝의 ㄱ·ㄴ 은 데이터 구분용이라 화면에는 쓰지 않는다
         hold.progress(k >= N ? 1 : t);
         if (k >= N) { hold.label(closing || trim >= 1 ? '처음부터' : '주입구 정리'); hold.hint(''); hold.enable(closing || trim >= 1); }
         else { hold.label(`${closing ? '맞추기' : '빼기'} · ${next}`); hold.hint(closing ? '누르고 있거나 몰드 쪽으로 끌기' : '조각을 옆으로 끌어서 빼기'); }

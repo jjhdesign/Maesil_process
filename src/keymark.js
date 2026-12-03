@@ -164,7 +164,7 @@ export function createKeyMarker({ section: sec, getEl, getCamera, getBlocks, get
     sel('type').forEach((b) => b.classList.toggle('on', b.dataset.v === type));
     rotBtn.style.opacity = type === 'X' ? 0.35 : 1;
     rotBtn.firstChild.textContent = `방향 추가 회전 ↻ ${rot * 90}° `;
-    faceEl.textContent = type === 'X' ? '지울 표시 가까이 클릭' : last ? `${last.blk.userData.name} · ${faceName(last.n).kind} (${faceName(last.n).axis}) → ${last.mate ? `양각은 ${last.mate.userData.name}` : '⚠ 맞닿는 조각 없음'}` : '면 위에 마우스를 올려 보세요';
+    faceEl.textContent = type === 'X' ? '지울 표시 가까이 클릭' : last ? `${last.blk.userData.name.replace(/\s*[ㄱㄴ]$/, '')} · ${faceName(last.n).kind} (${faceName(last.n).axis}) → ${last.mate ? `양각은 ${last.mate.userData.name.replace(/\s*[ㄱㄴ]$/, '')}` : '⚠ 맞닿는 조각 없음'}` : '면 위에 마우스를 올려 보세요';
     const m = store[getPiece()]?.marks || [];
     info.textContent = `일자 ${m.filter((x) => x.type === 'S').length} · W ${m.filter((x) => x.type === 'W').length}${status ? ` · ${status}` : ''}`;
     const el = getEl(); if (el) el.style.cursor = active ? 'crosshair' : '';

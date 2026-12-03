@@ -50,6 +50,10 @@ export function mount(stageEl, body) {
   // 상태
   let phase = 0, fill = 0, elapsed = 0, angle = 0, drain = 1, done = false, flipBack = false;
   const isSolid = () => SOLID.includes(partKey);
+  hold.onSkip(() => {   // 엔터 두 번: 중간 단계를 전부 건너뛰고 맨 끝(다 비우고 원위치한 상태)으로
+    phase = 2; fill = 1; elapsed = config.slip.waitByPiece?.[partKey] ?? config.slip.waitMinutes;
+    angle = 0; drain = 0; done = true; flipBack = false;
+  });
   function reset() { phase = 0; fill = 0; elapsed = 0; angle = 0; drain = 1; done = false; flipBack = false; }
 
   function build() {
@@ -123,14 +127,14 @@ export function mount(stageEl, body) {
     const top = nodes.by1, bottom = P.cavityBottom, span = top - bottom;
 
     if (phase === 0) {
-      if (hold.down) fill = Math.min(1, fill + dt / C.pourSeconds);
+      if (hold.down) fill = Math.min(1, fill + hold.dt(dt) / C.pourSeconds);
       if (fill >= 1) phase = 1;
     } else if (phase === 1) {
       elapsed = Math.min(C.waitMinutes, elapsed + dt / C.secondsPerMinute);
       if (elapsed >= C.waitMinutes) { phase = 2; if (isSolid()) done = true; }
     } else if (phase === 2) {
       if (!done) {
-        if (hold.down) angle = Math.min(180, angle + dt * 140);
+        if (hold.down) angle = Math.min(180, angle + hold.dt(dt) * 140);
         else if (drag == null && angle < 150) angle = Math.max(0, angle - dt * 60);
         if (angle >= 150) { drain = Math.max(0, drain - dt / 2.2); if (drag == null) angle = Math.min(180, angle + dt * 90); }
         if (drain <= 0) { done = true; flipBack = true; }

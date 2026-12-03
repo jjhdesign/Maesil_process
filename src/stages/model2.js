@@ -123,14 +123,14 @@ export function mount(stageEl, body) {
   // 패널
   const s1 = section(body);
   const segs = segments(s1, ['스케치', '단면', '입체', '분할']);
-  const mt = meter(s1, '모델링', '%');
+  const mt = meter(s1, '진행', '%');
   const s2 = section(body);
   const M = config.model;
   row(s2, '크기', 'mm').set(M.sizeMm.map((v) => v.toFixed(0)).join(' × '));
   row(s2, '삼각형').set(M.triangles.toLocaleString('ko-KR'));
   row(s2, '출력 파츠').set(`${M.pieces}`);
   const s3 = section(body);
-  const hold = holdButton(s3, '모델링');
+  const hold = holdButton(s3, '만들기');
   hold.hint('누르고 있으면 도면이 입체가 돼요 · 드래그로 회전');
 
   const U = lineUniforms();
@@ -246,16 +246,31 @@ export function mount(stageEl, body) {
     resize();
   });
 
-  let yaw = 0.62, pitch = 0.34, vYaw = 0, idle = 0, dist = 1, drag = null;
+  let yaw = 0.62, pitch = 0.34, vYaw = 0, idle = 0, dist = 1, drag = null, zoom = 1;
   const el = renderer.domElement;
-  el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY }; el.setPointerCapture(e.pointerId); idle = 0; }, { signal: ac.signal });
+  // 한 손가락(마우스): 회전 / 두 손가락: 확대·축소 / 마우스 휠: 확대·축소
+  const ptrs = new Map(); let pinch = null;
+  const gap = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  const clampZ = (z) => Math.max(0.6, Math.min(3, z));
+  el.addEventListener('pointerdown', (e) => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); el.setPointerCapture(e.pointerId); idle = 0;
+    if (ptrs.size === 2) { drag = null; pinch = { d: gap(), z: zoom }; } else if (ptrs.size === 1) drag = { x: e.clientX, y: e.clientY };
+  }, { signal: ac.signal });
   el.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size >= 2) { if (pinch) zoom = clampZ(pinch.z * gap() / pinch.d); idle = 0; return; }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
     vYaw = -dx * 0.005; yaw += vYaw; pitch = Math.max(-0.3, Math.min(1.2, pitch + dy * 0.004));
   }, { signal: ac.signal });
-  const up = () => { drag = null; };
+  const up = (e) => {
+    ptrs.delete(e.pointerId); pinch = null;
+    const r = [...ptrs.values()][0];
+    drag = r ? { ...r } : null;   // 두 손가락 중 하나만 떼면 남은 손가락으로 이어서 회전 (튀지 않게 그 자리부터)
+  };
   el.addEventListener('pointerup', up, { signal: ac.signal }); el.addEventListener('pointercancel', up, { signal: ac.signal });
+  el.addEventListener('wheel', (e) => { e.preventDefault(); zoom = clampZ(zoom * Math.exp(-e.deltaY * 0.0015)); }, { signal: ac.signal, passive: false });
 
   const wide = () => innerWidth > 720;
   function resize() {
@@ -271,6 +286,7 @@ export function mount(stageEl, body) {
   }
   addEventListener('resize', resize); resize();
 
+  hold.onSkip(() => { p = 1; });   // 엔터 두 번: 끝으로
   let p = 0, last = performance.now(), raf, disposed = false;
   const band = (i) => THREE.MathUtils.clamp((p - BANDS[i]) / (BANDS[i + 1] - BANDS[i]), 0, 1);
   const ease = (x) => 1 - (1 - x) ** 3;
@@ -281,11 +297,12 @@ export function mount(stageEl, body) {
     // 종이가 흐르는 동안은 카메라가 정면. 종이가 3D 자리로 옮겨 앉는 동안 원래 시점으로 돌아온다
     const e = inOut(THREE.MathUtils.clamp((band(0) - 0.3) / 0.65, 0, 1));
     const wy = Math.atan2(Math.sin(yaw), Math.cos(yaw)) * e, wp = pitch * e;
-    camera.position.set(Math.sin(wy) * Math.cos(wp) * dist, Math.sin(wp) * dist, Math.cos(wy) * Math.cos(wp) * dist);
+    const dz = dist / zoom;
+    camera.position.set(Math.sin(wy) * Math.cos(wp) * dz, Math.sin(wp) * dz, Math.cos(wy) * Math.cos(wp) * dz);
     camera.lookAt(0, 0, 0);
 
     if (hold.pressed() && p >= 1) p = 0;
-    if (hold.down) p = Math.min(1, p + dt / DURATION);
+    if (hold.down) p = Math.min(1, p + hold.dt(dt) / DURATION);
     if (groups) {
       const bK = band(0), bC = band(1), bF = band(2), bS = band(3);
       // 스케치: 큰 종이가 한 줄로 오른쪽에서 왼쪽으로 일정하게 흘러든다. 화면 가운데를 지나는 순서대로 한 장씩 줄에서 빠져
@@ -326,7 +343,7 @@ export function mount(stageEl, body) {
       segs.set(idx);
       mt.set(p, `${Math.round(p * 100)}`);
       hold.progress(p);
-      hold.label(p >= 1 ? '다시' : '모델링');
+      hold.label(p >= 1 ? '다시' : '만들기');
     }
     renderer.render(scene, camera);
   }
