@@ -164,7 +164,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   /* 인트로·전시: 패널을 낮추고 무대를 넓힌다. 단계 선택 · 버튼 · 진행도만 남김 */
   body.compact #stage { height: calc(100% - var(--sheet, 170px)); }
   body.compact #panel { height: auto; }
-  body.compact .p-foot, body.compact .hint, body.compact .hide-compact { display: none; }
+  body.compact .hint, body.compact .hide-compact { display: none; }
+  body.compact .p-foot button { height: 34px; }   /* 이전/다음은 낮게 남긴다 */
   body.compact .p-body { padding: 0; flex: none; }
   body.compact .sec { padding: 6px 14px; }
   body.compact .sec.act { border-bottom: 0; }
