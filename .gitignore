@@ -1,0 +1,7 @@
+node_modules
+dist
+__pycache__
+tools/sections.pkl
+dist-artifact
+_to_delete
+backup
