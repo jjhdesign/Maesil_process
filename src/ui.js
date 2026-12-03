@@ -96,6 +96,9 @@ export function segments(parent, labels) {
   return { set(i) { spans.forEach((x, k) => { x.classList.toggle('on', k === i); x.classList.toggle('done', k < i); }); } };
 }
 
+// 단계를 마쳤을 때 단계들이 홀드 버튼에 붙이는 라벨 (모바일에서는 이때 '다음' 버튼으로 바뀐다)
+const DONE_LABELS = new Set(['완성', '처음부터', '다시', '다시 쌓기']);
+
 // 누르고 있는 동안 진행하는 버튼. 스페이스바도 같은 역할.
 export function holdButton(parent, label) {
   parent.classList.add('act');
@@ -105,8 +108,24 @@ export function holdButton(parent, label) {
   const bar = b.querySelector('.bar'), tx = b.querySelector('.tx span');
   tx.textContent = label;
   const state = { down: false };
+  // 모바일 전용: 단계가 끝나(라벨이 DONE_LABELS 중 하나) 다음 단계가 있으면, 홀드 버튼이 '다음 →' 버튼으로 바뀐다.
+  //   바뀐 동안은 눌러도 홀드로 치지 않고(리셋·재생 방지), 탭하면 다음 단계로 간다 (main.js 가 maesil-next 를 받는다)
+  const mqM = matchMedia('(max-width: 720px)');
+  let enabled = true, curLabel = label, nextMode = false;
+  const sync = () => {
+    const want = mqM.matches && DONE_LABELS.has(curLabel) && !!document.body.dataset.hasNext;
+    if (want !== nextMode) {
+      nextMode = want; b.classList.toggle('next', want);
+      state.down = false; b.classList.remove('active');
+      tx.textContent = want ? '다음 →' : curLabel;
+      if (want) bar.style.width = '0%';
+    }
+    b.disabled = nextMode ? false : !enabled;
+  };
+  mqM.addEventListener('change', sync);
+  b.addEventListener('click', () => { if (nextMode) window.dispatchEvent(new Event('maesil-next')); });
   let hit = false;   // 눌린 적이 있는지 (홀드가 아니라 한 번 클릭으로 쓰는 단계용)
-  const on = (e) => { if (b.disabled) return; e.preventDefault(); state.down = true; hit = true; b.classList.add('active'); };
+  const on = (e) => { if (b.disabled || nextMode) return; e.preventDefault(); state.down = true; hit = true; b.classList.add('active'); };
   const off = () => { state.down = false; b.classList.remove('active'); };
   b.addEventListener('pointerdown', (e) => { b.setPointerCapture?.(e.pointerId); on(e); });
   b.addEventListener('pointerup', off);
@@ -156,11 +175,11 @@ export function holdButton(parent, label) {
     pressed() { const d = state.down && !b.disabled; const r = d && !prev; prev = d; return r; },
     // 마지막 호출 이후 한 번이라도 눌렸는지 (아주 짧은 클릭도 놓치지 않음)
     clicked() { const r = hit; hit = false; return r; },
-    progress(t) { bar.style.width = `${Math.max(0, Math.min(1, t)) * 100}%`; },
-    label(t) { tx.textContent = t; },
+    progress(t) { if (!nextMode) bar.style.width = `${Math.max(0, Math.min(1, t)) * 100}%`; },
+    label(t) { curLabel = t; sync(); if (!nextMode) tx.textContent = t; },
     hint(t) { hint.textContent = t; },
-    enable(v) { b.disabled = !v; if (!v) off(); },
-    dispose() { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('keydown', kdE); window.removeEventListener('keydown', kdSkip); window.removeEventListener('pointerdown', tdn); window.removeEventListener('pointerup', tup); window.removeEventListener('keyup', kuE); window.removeEventListener('blur', onBlur); },
+    enable(v) { enabled = !!v; if (!v) off(); sync(); },
+    dispose() { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('keydown', kdE); window.removeEventListener('keydown', kdSkip); window.removeEventListener('pointerdown', tdn); window.removeEventListener('pointerup', tup); window.removeEventListener('keyup', kuE); window.removeEventListener('blur', onBlur); mqM.removeEventListener('change', sync); },
   };
 }
 

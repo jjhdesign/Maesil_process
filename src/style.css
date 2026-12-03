@@ -127,6 +127,8 @@ body[data-stage='intro'] .top-title { display: none !important; }   /* 인트로
 .hold .tx i { font-style: normal; font-family: var(--mono); font-size: 11px; line-height: 1; opacity: .6; transform: translateY(1px); }   /* 모노 대문자는 상자 안에서 위로 떠 보여서 한글 글씨와 높이 중앙이 맞게 1px 내린다 */
 .hold.active { border-color: var(--fg); }
 .hold:disabled { opacity: 0.3; cursor: default; }
+.hold.next { background: var(--fg); border-color: var(--fg); }
+.hold.next .bar { display: none; }
 .hint { display: none; }   /* 버튼 아래 설명 글귀는 PC·모바일 모두 숨긴다 (글귀는 코드에 남아 있음) */
 
 /* ── 모바일: 아래쪽 시트 ─────────────────────────── */

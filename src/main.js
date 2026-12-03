@@ -87,6 +87,7 @@ function go(id) {
   picker.set(id);
   prevBtn.disabled = !step(-1);
   nextBtn.disabled = !step(1);
+  document.body.dataset.hasNext = step(1) ? '1' : '';   // 홀드 버튼이 '다음'으로 바뀔 수 있는지 (ui.js)
   active = modules[id];
   active.mount(stageEl, body);
   const u = new URL(location.href); u.hash = id; history.replaceState(null, '', u);
@@ -108,6 +109,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // 단계 안에서 다른 단계로 보낼 때 (전시의 '처음으로')
+window.addEventListener('maesil-next', () => { const id = step(1); if (id) go(id); });
 window.addEventListener('maesil-go', (e) => { if (ready.some((s) => s.id === e.detail)) go(e.detail); });
 
 const fromHash =location.hash.slice(1);
