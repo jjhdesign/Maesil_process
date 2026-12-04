@@ -23,6 +23,9 @@ html[data-theme='light'] {
 html[data-theme='light'] #stage {
   filter: invert(1);
   --bg: #000; --fg: #fff; --fg-rgb: 255, 255, 255; --bg-rgb: 0, 0, 0; --on-fg: #000;
+  /* --dim/--faint 는 :root 에서 한 번 계산돼 상속되므로, 무대 안에서 다시 선언해야 어두운 테마 값이 된다 */
+  --dim: rgba(255, 255, 255, 0.5);
+  --faint: rgba(255, 255, 255, 0.14);
 }
 body, #panel, .dd-list { transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
 * { box-sizing: border-box; margin: 0; padding: 0; }

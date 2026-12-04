@@ -13,6 +13,7 @@
 .ot-read, .ot-read * { word-break: keep-all; overflow-wrap: break-word; }
 .ot-read h2 { font-size: 22px; font-weight: 600; color: var(--fg); margin-bottom: 6px; padding-right: 36px; }
 .ot-read .ot-meta { font-size: 12px; line-height: 1.6; color: var(--dim); margin-bottom: 14px; }
+.ot-read h2 + p { margin-top: 14px; }   /* 작은 줄(.ot-meta) 없이 제목 바로 뒤에 본문이 오는 장은 간격을 벌린다 */
 .ot-read p { font-size: 13px; line-height: 1.7; margin-bottom: 10px; word-break: keep-all; }
 .ot-read .ot-thanks { margin: 0; }   /* 본문(p)과 같은 크기·색 */
 .ot-link.off { opacity: 0.3; pointer-events: none; }

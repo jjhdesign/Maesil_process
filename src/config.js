@@ -34,15 +34,15 @@ export default {
 
   // 석고 몰드. 파츠마다 몇 조각으로 나눴는지와 주입구 위치 (03 몰드, 05 탈형에서 씀)
   moulds: {
-    head_1: { pieces: 4, split: '상·하·좌·우', pour: '목과 이어지는 절단면' },
-    head_2: { pieces: 4, split: '상·하·좌·우', pour: '몸통과 이어지는 면' },
-    body: { pieces: 2, split: '등이 바닥을 보게 눕혀 상·하', pour: '배 (세웠을 때 땅에 닿는 면)' },
-    wing_r: { pieces: 2, split: '상·하', pour: '몸통과 이어지는 넓은 부분' },
-    wing_l: { pieces: 2, split: '상·하', pour: '몸통과 이어지는 넓은 부분' },
-    tail_u: { pieces: 3, split: '두 틀이 꼬리 전체를 감싸고, 몸통 접합면에는 주입구를 파는 윗틀 하나가 얹힘', pour: '몸통과 붙는 면' },
-    tail_l: { pieces: 3, split: '두 틀이 꼬리 전체를 감싸고, 몸통 접합면에는 주입구를 파는 윗틀 하나가 얹힘', pour: '몸통과 닿는 면' },
-    foot_f: { pieces: 3, split: '몸통 접합면 / 윗면 / 아랫면', pour: '몸통 접합부' },
-    foot_b: { pieces: 3, split: '몸통 접합면 / 윗면 / 아랫면', pour: '몸통 접합부' },
+    head_1: { pieces: 4, split: '상·하·좌·우', pour: '목 접합면' },
+    head_2: { pieces: 4, split: '상·하·좌·우', pour: '몸통 접합면' },
+    body: { pieces: 2, split: '상·하', pour: '배 (세웠을 때 땅에 닿는 면)' },
+    wing_r: { pieces: 2, split: '좌·우', pour: '몸통 접합면' },
+    wing_l: { pieces: 2, split: '좌·우', pour: '몸통 접합면' },
+    tail_u: { pieces: 3, split: '좌·우·상', pour: '몸통 접합면' },
+    tail_l: { pieces: 3, split: '좌·우·상', pour: '몸통 접합면' },
+    foot_f: { pieces: 3, split: '좌·우·상', pour: '몸통 접합면' },
+    foot_b: { pieces: 3, split: '좌·우·상', pour: '몸통 접합면' },
   },
 
   // 접합 순서
